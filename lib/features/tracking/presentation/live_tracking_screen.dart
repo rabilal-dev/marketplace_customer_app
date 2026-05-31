@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:go_router/go_router.dart';
@@ -126,55 +127,60 @@ class LiveTrackingScreen extends StatelessWidget {
   }
 
   Widget _buildBottomStatusSheet(BuildContext context, dynamic provider) {
+    final double maxHeight = math.min(380, MediaQuery.of(context).size.height * 0.6);
+
     return Align(
       alignment: Alignment.bottomCenter,
       child: Container(
-        height: 380,
+        height: maxHeight,
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
           boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 20, offset: Offset(0, -5))],
         ),
         padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2))),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundImage: NetworkImage(provider.avatar),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            children: [
+              Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2))),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 28,
+                    backgroundImage: NetworkImage(provider.avatar),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(provider.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Icon(Icons.star_rounded, color: AppColors.amber, size: 16),
+                            const SizedBox(width: 4),
+                            Text('${provider.rating} (${provider.reviewsCount} reviews)', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  Row(
                     children: [
-                      Text(provider.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Icon(Icons.star_rounded, color: AppColors.amber, size: 16),
-                          const SizedBox(width: 4),
-                          Text('${provider.rating} (${provider.reviewsCount} reviews)', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                        ],
-                      ),
+                      _buildIconAction(Icons.chat_bubble_rounded, () => context.push('/chat-room')),
+                      const SizedBox(width: 12),
+                      _buildIconAction(Icons.call_rounded, () {}),
                     ],
                   ),
-                ),
-                Row(
-                  children: [
-                    _buildIconAction(Icons.chat_bubble_rounded, () => context.push('/chat-room')),
-                    const SizedBox(width: 12),
-                    _buildIconAction(Icons.call_rounded, () {}),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 32),
-            _buildTimeline(),
-          ],
+                ],
+              ),
+              const SizedBox(height: 32),
+              _buildTimeline(),
+            ],
+          ),
         ),
       ),
     );
@@ -195,17 +201,23 @@ class LiveTrackingScreen extends StatelessWidget {
   }
 
   Widget _buildTimeline() {
+    final items = [
+      {'title': 'Booking Confirmed', 'subtitle': '10:00 AM', 'completed': true},
+      {'title': 'Professional Assigned', 'subtitle': '10:15 AM', 'completed': true},
+      {'title': 'Arriving to Location', 'subtitle': 'Heading your way', 'completed': true},
+      {'title': 'Service Started', 'subtitle': 'Not started yet', 'completed': false},
+    ];
+
     return Column(
-      children: [
-        _buildTimelineItem('Booking Confirmed', '10:00 AM', true, true),
-        _buildTimelineItem('Professional Assigned', '10:15 AM', true, true),
-        _buildTimelineItem('Arriving to Location', 'Heading your way', true, false),
-        _buildTimelineItem('Service Started', 'Not started yet', false, false),
-      ],
+      children: List.generate(items.length, (i) {
+        final it = items[i];
+        final bool isLast = i == items.length - 1;
+        return _buildTimelineItem(it['title'] as String, it['subtitle'] as String, it['completed'] as bool, isLast);
+      }),
     );
   }
 
-  Widget _buildTimelineItem(String title, String subtitle, bool isCompleted, bool isPast) {
+  Widget _buildTimelineItem(String title, String subtitle, bool isCompleted, bool isLast) {
     return SizedBox(
       height: 60,
       child: Row(
@@ -221,7 +233,7 @@ class LiveTrackingScreen extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
               ),
-              if (!isPast) Expanded(child: Container(width: 2, color: AppColors.border)),
+              if (!isLast) Expanded(child: Container(width: 2, color: AppColors.border)),
             ],
           ),
           const SizedBox(width: 16),

@@ -45,7 +45,7 @@ class MockData {
       categoryId: '1',
       price: 89.99,
       description: 'Deep cleaning for your entire home including kitchen and bathrooms.',
-      imageUrl: 'https://images.unsplash.com/photo-1581578731548-c64695cc6958?w=800',
+      imageUrl: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=800',
       provider: providers[0],
     ),
     Service(
